@@ -25,8 +25,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> login(String email, String password) {
-    return _remoteDataSource.login(email, password);
+  Future<AuthUser> login(String identifier, String password) {
+    return _remoteDataSource.login(identifier, password);
   }
 
   @override
@@ -35,8 +35,14 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> signup(String email, String password, String name) {
-    return _remoteDataSource.signup(email, password, name);
+  Future<AuthUser> signup(
+      String email, String username, String password, String name) {
+    return _remoteDataSource.signup(email, username, password, name);
+  }
+
+  @override
+  Future<bool> checkUsernameAvailability(String username) {
+    return _remoteDataSource.checkUsernameAvailability(username);
   }
 
   @override

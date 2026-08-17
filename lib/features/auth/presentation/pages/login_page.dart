@@ -19,7 +19,7 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   final GlobalKey<FormState> _loginFormKey = GlobalKey();
-  String? email, password;
+  String? identifier, password;
 
   void _showToast(String text, IconData icon) {
     try {
@@ -124,11 +124,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               CustomFormfield(
-                hintText: 'Email',
+                hintText: 'Email or Username',
                 height: MediaQuery.sizeOf(context).height * 0.1,
-                validateRegEx: EMAIL_VALIDATION_REGEX,
+                validateRegEx: EMAIL_OR_USERNAME_VALIDATION_REGEX,
                 onSaved: (value) {
-                  email = value;
+                  identifier = value?.trim().toLowerCase();
                 },
               ),
               CustomFormfield(
@@ -158,7 +158,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             : () {
                 if (_loginFormKey.currentState?.validate() ?? false) {
                   _loginFormKey.currentState?.save();
-                  ref.read(loginProvider.notifier).login(email!, password!);
+                  ref.read(loginProvider.notifier).login(
+                        identifier!,
+                        password!,
+                      );
                 }
               },
         color: Theme.of(context).colorScheme.primary,

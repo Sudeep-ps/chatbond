@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:chatbond/features/chat/domain/entities/user_profile.dart';
+import 'package:chatbond/features/chat/presentation/providers/chat_provider.dart';
+import 'package:chatbond/features/home/presentation/pages/home_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:chatbond/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
+  testWidgets('home page shows active chat and request tabs', (tester) async {
+    final profile = UserProfileEntity(
+      uid: 'user-1',
+      name: 'Test User',
+      username: 'testuser',
+      pfpURL: null,
+      relationship: 'ACTIVE',
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProfileProvider
+              .overrideWith((ref) => Future.value(profile)),
+          userProfilesProvider.overrideWith((ref) => Stream.value([])),
+          chatRequestsProvider.overrideWith((ref) => Future.value([])),
+          searchedUserProfilesProvider.overrideWith((ref) => Stream.value([])),
+        ],
+        child: const MaterialApp(
+          home: HomePage(),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
+    expect(find.text('Active Chats'), findsOneWidget);
+    expect(find.text('Chat Requests'), findsOneWidget);
   });
 }

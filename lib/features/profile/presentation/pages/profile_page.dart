@@ -200,6 +200,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final updatedProfile = UserProfileEntity(
         uid: currentUser.uid,
         name: oldProfile?.name ?? '',
+        username: oldProfile?.username ?? '',
         pfpURL: newUrl,
       );
       await ref

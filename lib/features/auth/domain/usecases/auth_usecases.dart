@@ -7,17 +7,29 @@ class LoginUsecase {
 
   LoginUsecase(this.repository);
 
-  Future<AuthUser> call(String email, String password) {
-    return repository.login(email, password);
+  Future<AuthUser> call(String identifier, String password) {
+    return repository.login(identifier, password);
   }
 }
 
 class SignupUsecase {
   final AuthRepository repository;
+
   SignupUsecase(this.repository);
 
-  Future<AuthUser> call(String email, String password, String name) {
-    return repository.signup(email, password, name);
+  Future<AuthUser> call(
+      String email, String username, String password, String name) {
+    return repository.signup(email, username, password, name);
+  }
+}
+
+class CheckUsernameAvailabilityUsecase {
+  final AuthRepository repository;
+
+  CheckUsernameAvailabilityUsecase(this.repository);
+
+  Future<bool> call(String username) {
+    return repository.checkUsernameAvailability(username);
   }
 }
 

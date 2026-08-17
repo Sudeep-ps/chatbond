@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:chatbond/config/theme.dart';
-import 'package:chatbond/core/utils/firebase_utils.dart';
+//import 'package:chatbond/core/utils/firebase_utils.dart';
 import 'package:chatbond/core/constants/app_constants.dart';
 import 'package:chatbond/features/auth/presentation/providers/auth_provider.dart';
 import 'package:chatbond/features/auth/presentation/pages/forgot_password_page.dart';
@@ -56,11 +56,11 @@ class MyApp extends ConsumerWidget {
           final args = ModalRoute.of(context)?.settings.arguments
               as Map<String, dynamic>?;
           return OtpVerificationPage(
-            purpose: args?['purpose']?.toString() ?? 'signup',
-            email: args?['email']?.toString(),
-            pendingImage: args?['pendingImage'] as File?,
-            pendingName: args?['pendingName']?.toString(),
-          );
+              purpose: args?['purpose']?.toString() ?? 'signup',
+              email: args?['email']?.toString(),
+              pendingImage: args?['pendingImage'] as File?,
+              pendingName: args?['pendingName']?.toString(),
+              pendingUsername: args?['pendingUsername']?.toString());
         },
         AppConstants.forgotPasswordRoute: (context) =>
             const ForgotPasswordPage(),
