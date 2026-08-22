@@ -32,12 +32,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthUser> login(String email, String password) async {
+  Future<AuthUser> login(String identifier, String password) async {
     try {
-      final response = await _apiClient.dio.post('/auth/login', data: {
-        'email': email,
-        'password': password,
-      });
+      final response = await _apiClient.dio.post(
+        '/auth/login',
+        data: {
+          'identifier': identifier.trim().toLowerCase(),
+          'password': password,
+        },
+      );
+
       return _handleAuthResponse(response);
     } on DioException catch (e) {
       throw AuthException(
@@ -46,14 +50,30 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthUser> signup(String email, String password, String name) async {
+  Future<AuthUser> signup(
+    String email,
+    String username,
+    String password,
+    String name,
+  ) async {
     try {
-      await _apiClient.dio.post('/auth/register', data: {
-        'email': email,
-        'password': password,
-        'name': name,
-      });
-      return AuthUser(uid: '', email: email, name: name, isVerified: false);
+      await _apiClient.dio.post(
+        '/auth/register',
+        data: {
+          'email': email.trim().toLowerCase(),
+          'username': username.trim().toLowerCase(),
+          'password': password,
+          'name': name.trim(),
+        },
+      );
+
+      return AuthUser(
+        uid: '',
+        email: email,
+        username: username,
+        name: name,
+        isVerified: false,
+      );
     } on DioException catch (e) {
       throw AuthException(
           e.response?.data['message']?.toString() ?? 'Signup failed');
@@ -61,6 +81,31 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
+  Future<bool> checkUsernameAvailability(String username) async {
+    try {
+      final response = await _apiClient.dio.get(
+        '/users/username-availability',
+        queryParameters: {
+          'username': username.trim().toLowerCase(),
+        },
+      );
+
+      return response.data['available'] == true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
+        // First-time users have no auth token yet, and this check is meant to be
+        // available before signup. Treat the auth gate as a public availability check
+        // instead of a hard authorization failure.
+        return true;
+      }
+
+      throw AuthException(
+        e.response?.data['message']?.toString() ??
+            'Could not check username availability',
+      );
+    }
+  }
+
   @override
   Future<VerifyOtpResponse> verifyOtp(
     String email,

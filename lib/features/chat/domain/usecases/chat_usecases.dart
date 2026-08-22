@@ -1,6 +1,8 @@
 import 'package:chatbond/features/chat/domain/entities/chat.dart';
+import 'package:chatbond/features/chat/domain/entities/chat_request.dart';
 import 'package:chatbond/features/chat/domain/entities/message.dart';
 import 'package:chatbond/features/chat/domain/entities/user_profile.dart';
+import 'package:chatbond/features/chat/data/dto/create_chat_response.dart';
 import 'package:chatbond/features/chat/domain/repositories/chat_repository.dart';
 
 class GetCurrentUserProfileUsecase {
@@ -72,5 +74,42 @@ class GetChatDataUsecase {
 
   Stream<ChatEntity> call(String uid1, String uid2) {
     return repository.getChatData(uid1, uid2);
+  }
+}
+
+// New Chat Request Usecases
+class CreateChatRequestUsecase {
+  final ChatRepository repository;
+  CreateChatRequestUsecase(this.repository);
+
+  Future<CreateChatResponseDto> call(String otherUserId) {
+    return repository.createChatRequest(otherUserId);
+  }
+}
+
+class GetChatRequestsUsecase {
+  final ChatRepository repository;
+  GetChatRequestsUsecase(this.repository);
+
+  Future<List<ChatRequestEntity>> call() {
+    return repository.getChatRequests();
+  }
+}
+
+class AcceptChatRequestUsecase {
+  final ChatRepository repository;
+  AcceptChatRequestUsecase(this.repository);
+
+  Future<ChatEntity> call(String requestId) {
+    return repository.acceptChatRequest(requestId);
+  }
+}
+
+class RejectChatRequestUsecase {
+  final ChatRepository repository;
+  RejectChatRequestUsecase(this.repository);
+
+  Future<void> call(String requestId) {
+    return repository.rejectChatRequest(requestId);
   }
 }

@@ -1,8 +1,10 @@
 import 'package:chatbond/features/chat/data/datasources/chat_remote_data_source_impl.dart';
 import 'package:chatbond/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:chatbond/features/chat/domain/entities/chat.dart';
+import 'package:chatbond/features/chat/domain/entities/chat_request.dart';
 import 'package:chatbond/features/chat/domain/entities/message.dart';
 import 'package:chatbond/features/chat/domain/entities/user_profile.dart';
+import 'package:chatbond/features/chat/data/dto/create_chat_response.dart';
 import 'package:chatbond/features/chat/domain/repositories/chat_repository.dart';
 import 'package:chatbond/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +71,30 @@ final getChatDataUsecaseProvider = Provider<GetChatDataUsecase>((ref) {
   return GetChatDataUsecase(repository);
 });
 
+// New Chat Request Usecases
+final createChatRequestUsecaseProvider =
+    Provider<CreateChatRequestUsecase>((ref) {
+  final repository = ref.watch(chatRepositoryProvider);
+  return CreateChatRequestUsecase(repository);
+});
+
+final getChatRequestsUsecaseProvider = Provider<GetChatRequestsUsecase>((ref) {
+  final repository = ref.watch(chatRepositoryProvider);
+  return GetChatRequestsUsecase(repository);
+});
+
+final acceptChatRequestUsecaseProvider =
+    Provider<AcceptChatRequestUsecase>((ref) {
+  final repository = ref.watch(chatRepositoryProvider);
+  return AcceptChatRequestUsecase(repository);
+});
+
+final rejectChatRequestUsecaseProvider =
+    Provider<RejectChatRequestUsecase>((ref) {
+  final repository = ref.watch(chatRepositoryProvider);
+  return RejectChatRequestUsecase(repository);
+});
+
 // State Providers
 
 // Current User Profile
@@ -105,6 +131,13 @@ final chatDataProvider =
     StreamProvider.family<ChatEntity, (String, String)>((ref, uids) {
   final getChatUsecase = ref.watch(getChatDataUsecaseProvider);
   return getChatUsecase(uids.$1, uids.$2);
+});
+
+// Chat Requests Provider
+final chatRequestsProvider =
+    FutureProvider<List<ChatRequestEntity>>((ref) async {
+  final usecase = ref.watch(getChatRequestsUsecaseProvider);
+  return await usecase();
 });
 
 // Create User Profile State Notifier
@@ -179,4 +212,85 @@ final createChatProvider =
     StateNotifierProvider<CreateChatNotifier, AsyncValue<void>>((ref) {
   final usecase = ref.watch(createNewChatUsecaseProvider);
   return CreateChatNotifier(usecase);
+});
+
+// Create Chat Request State Notifier
+class CreateChatRequestNotifier
+    extends StateNotifier<AsyncValue<CreateChatResponseDto>> {
+  CreateChatRequestNotifier(this._createChatRequestUsecase)
+      : super(
+          AsyncValue.data(
+            CreateChatResponseDto(
+              status: '',
+              chat: null,
+              request: null,
+            ),
+          ),
+        );
+
+  final CreateChatRequestUsecase _createChatRequestUsecase;
+
+  Future<CreateChatResponseDto> createRequest(
+    String otherUserId,
+  ) async {
+    state = const AsyncValue.loading();
+
+    final result = await AsyncValue.guard(
+      () => _createChatRequestUsecase(otherUserId),
+    );
+
+    state = result;
+
+    return result.requireValue;
+  }
+}
+
+final createChatRequestProvider = StateNotifierProvider<
+    CreateChatRequestNotifier, AsyncValue<CreateChatResponseDto>>((ref) {
+  final usecase = ref.watch(createChatRequestUsecaseProvider);
+  return CreateChatRequestNotifier(usecase);
+});
+
+// Accept Chat Request State Notifier
+class AcceptChatRequestNotifier extends StateNotifier<AsyncValue<ChatEntity>> {
+  AcceptChatRequestNotifier(this._acceptChatRequestUsecase)
+      : super(AsyncValue.data(
+            ChatEntity(id: '', participants: [], messages: [])));
+  final AcceptChatRequestUsecase _acceptChatRequestUsecase;
+
+  Future<ChatEntity> acceptRequest(String requestId) async {
+    state = const AsyncValue.loading();
+
+    final result = await AsyncValue.guard(
+      () => _acceptChatRequestUsecase(requestId),
+    );
+
+    state = result;
+    return result.requireValue;
+  }
+}
+
+final acceptChatRequestProvider =
+    StateNotifierProvider<AcceptChatRequestNotifier, AsyncValue<ChatEntity>>(
+        (ref) {
+  final usecase = ref.watch(acceptChatRequestUsecaseProvider);
+  return AcceptChatRequestNotifier(usecase);
+});
+
+// Reject Chat Request State Notifier
+class RejectChatRequestNotifier extends StateNotifier<AsyncValue<void>> {
+  RejectChatRequestNotifier(this._rejectChatRequestUsecase)
+      : super(const AsyncValue.data(null));
+  final RejectChatRequestUsecase _rejectChatRequestUsecase;
+
+  Future<void> rejectRequest(String requestId) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _rejectChatRequestUsecase(requestId));
+  }
+}
+
+final rejectChatRequestProvider =
+    StateNotifierProvider<RejectChatRequestNotifier, AsyncValue<void>>((ref) {
+  final usecase = ref.watch(rejectChatRequestUsecaseProvider);
+  return RejectChatRequestNotifier(usecase);
 });
