@@ -4,8 +4,8 @@ import 'package:chatbond/core/storage/auth_session.dart';
 
 class ApiClient {
   // Android emulator -> 10.0.2.2, iOS simulator/web -> localhost, physical device -> your LAN IP
-  static const String baseUrl =
-      'http://192.168.220.23:3000/api/v1'; // 'https://chatbond-backend.onrender.com/api/v1';
+  static const String baseUrl = 'https://chatbond-backend.onrender.com/api/v1';
+  // 'http://192.168.220.23:3000/api/v1';
 
   late final Dio dio;
   Future<String?>? _refreshing;

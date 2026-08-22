@@ -132,35 +132,50 @@ class _HomePageState extends ConsumerState<HomePage> {
         }).toList();
 
         if (activeProfiles.isEmpty) {
-          return const Center(
-            child: Text('No active chats'),
+          return RefreshIndicator(
+            onRefresh: _refreshHomeData,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [
+                SizedBox(
+                  height: 300,
+                  child: Center(
+                    child: Text('No active chats'),
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
-        return ListView.builder(
-          itemCount: activeProfiles.length,
-          itemBuilder: (context, index) {
-            final userProfile = activeProfiles[index];
+        return RefreshIndicator(
+          onRefresh: _refreshHomeData,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: activeProfiles.length,
+            itemBuilder: (context, index) {
+              final userProfile = activeProfiles[index];
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 2,
-                horizontal: 3,
-              ),
-              child: ChatTile(
-                userProfile: userProfile,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ChatPage(
-                        chatUser: userProfile,
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 2,
+                  horizontal: 3,
+                ),
+                child: ChatTile(
+                  userProfile: userProfile,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ChatPage(
+                          chatUser: userProfile,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            );
-          },
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         );
       },
       loading: () => const Center(

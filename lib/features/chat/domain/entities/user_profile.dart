@@ -2,6 +2,7 @@ class UserProfileEntity {
   final String uid;
   final String name;
   final String username;
+  final String? email;
   final String? pfpURL;
   final String? relationship;
 
@@ -9,6 +10,7 @@ class UserProfileEntity {
     required this.uid,
     required this.name,
     required this.username,
+    this.email,
     this.pfpURL,
     this.relationship,
   });
@@ -45,6 +47,7 @@ class UserProfileEntity {
       uid: json['id'] ?? json['uid'] ?? json['_id'] ?? '',
       name: json['name'] ?? '',
       username: json['username'] ?? '',
+      email: json['email'],
       pfpURL: json['pfpUrl'] ?? json['pfpURL'],
       relationship: normalizeRelationship(json['relationship']),
     );
@@ -65,6 +68,7 @@ class UserProfileEntity {
       'uid': uid,
       'name': name,
       'username': username,
+      'email': email,
       'pfpURL': pfpURL,
       'relationship': relationship,
     };
