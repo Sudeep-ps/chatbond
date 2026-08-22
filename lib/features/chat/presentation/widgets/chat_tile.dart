@@ -1,4 +1,5 @@
 import 'package:chatbond/features/chat/domain/entities/user_profile.dart';
+import 'package:chatbond/features/chat/presentation/widgets/user_profile_popup.dart';
 import 'package:flutter/material.dart';
 
 class ChatTile extends StatelessWidget {
@@ -25,12 +26,17 @@ class ChatTile extends StatelessWidget {
         onTap();
       },
       dense: false,
-      leading: CircleAvatar(
-        radius: 28,
-        backgroundImage: userProfile.pfpURL != null
-            ? NetworkImage(userProfile.pfpURL!)
-            : const NetworkImage(
-                'https://t3.ftcdn.net/jpg/05/16/27/58/360_F_516275801_f3Fsp17x6HQK0xQgDQEELoTuERO4SsWV.jpg'),
+      leading: InkWell(
+        onTap: () {
+          UserProfilePopup.show(context, userProfile);
+        },
+        child: CircleAvatar(
+          radius: 28,
+          backgroundImage: userProfile.pfpURL != null
+              ? NetworkImage(userProfile.pfpURL!)
+              : const NetworkImage(
+                  'https://t3.ftcdn.net/jpg/05/16/27/58/360_F_516275801_f3Fsp17x6HQK0xQgDQEELoTuERO4SsWV.jpg'),
+        ),
       ),
       title: Text(
         userProfile.name,
@@ -38,31 +44,31 @@ class ChatTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (userProfile.username.isNotEmpty)
-            Text(
-              '@${userProfile.username}',
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.grey,
-              ),
-            ),
-          if (userProfile.relationship != null)
-            Text(
-              _relationshipText(userProfile.relationship!),
-              style: TextStyle(
-                fontSize: 12,
-                color: _relationshipColor(
-                  context,
-                  userProfile.relationship!,
-                ),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
-      ),
+      // subtitle: Column(
+      //   crossAxisAlignment: CrossAxisAlignment.start,
+      //   children: [
+      //     if (userProfile.username.isNotEmpty)
+      //       Text(
+      //         '${userProfile.username}',
+      //         style: const TextStyle(
+      //           fontSize: 13,
+      //           color: Colors.grey,
+      //         ),
+      //       ),
+      //     if (userProfile.relationship != null)
+      //       Text(
+      //         _relationshipText(userProfile.relationship!),
+      //         style: TextStyle(
+      //           fontSize: 12,
+      //           color: _relationshipColor(
+      //             context,
+      //             userProfile.relationship!,
+      //           ),
+      //           fontWeight: FontWeight.w500,
+      //         ),
+      //       ),
+      //   ],
+      // ),
     );
   }
 

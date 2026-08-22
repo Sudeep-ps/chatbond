@@ -152,6 +152,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       return UserProfileEntity(
         uid: profile.uid,
         name: profile.name,
+        email: profile.email,
         username: profile.username,
         pfpURL: resolvedUrl,
         relationship: profile.relationship,

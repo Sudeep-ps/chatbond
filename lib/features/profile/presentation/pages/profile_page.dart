@@ -115,7 +115,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       items: [
                         SettingsTileData(
                           icon: Icons.person_outline,
-                          title: userProfile.name,
+                          title: userProfile.username.isNotEmpty
+                              ? userProfile.username
+                              : 'No username set',
                           //trailingText: userProfile.name,
                         ),
                       ],
