@@ -9,6 +9,8 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../widgets/user_profile_popup.dart';
+
 class ChatPage extends ConsumerStatefulWidget {
   final UserProfileEntity? chatUser;
 
@@ -52,6 +54,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   @override
   Widget build(BuildContext context) {
     final currentAuthUser = ref.watch(currentUserProvider);
+    final currentUserProfile = ref.watch(currentUserProfileProvider);
 
     if (currentAuthUser == null || widget.chatUser == null) {
       return const Scaffold(
@@ -70,12 +73,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         backgroundColor: Colors.blueAccent,
         title: Row(
           children: [
-            CircleAvatar(
-                radius: 25,
-                backgroundImage: widget.chatUser!.pfpURL != null
-                    ? NetworkImage(widget.chatUser!.pfpURL!)
-                    : const NetworkImage(
-                        'https://t3.ftcdn.net/jpg/05/16/27/58/360_F_516275801_f3Fsp17x6HQK0xQgDQEELoTuERO4SsWV.jpg')),
+            InkWell(
+              onTap: () {
+                final profile = currentUserProfile.valueOrNull;
+
+                if (profile != null) {
+                  UserProfilePopup.show(context, profile);
+                }
+              },
+              child: CircleAvatar(
+                  radius: 25,
+                  backgroundImage: widget.chatUser!.pfpURL != null
+                      ? NetworkImage(widget.chatUser!.pfpURL!)
+                      : const NetworkImage(
+                          'https://t3.ftcdn.net/jpg/05/16/27/58/360_F_516275801_f3Fsp17x6HQK0xQgDQEELoTuERO4SsWV.jpg')),
+            ),
             const SizedBox(width: 10),
             Text(
               widget.chatUser!.name,

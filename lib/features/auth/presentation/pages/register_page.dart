@@ -19,10 +19,41 @@ class RegisterPage extends ConsumerStatefulWidget {
 }
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
+  final RegExp _usernameRegex =
+      RegExp(r'^(?![._])(?!.*\.\.)[a-z0-9._]+(?<![._])$');
   final GlobalKey<FormState> _registerFormKey = GlobalKey();
   File? selectedImage;
-  String? name, email, password;
+  String? name, username, email, password;
+
+  bool usernameChecked = false;
+  bool usernameAvailable = false;
   bool isLoading = false;
+
+  final TextEditingController _usernameController = TextEditingController();
+
+  String? _validateUsername(String? value) {
+    final username = value?.trim().toLowerCase() ?? '';
+
+    if (username.isEmpty) {
+      return 'Username is required';
+    }
+
+    if (username.length < 3 || username.length > 30) {
+      return 'Username must be 3–30 characters';
+    }
+
+    if (!_usernameRegex.hasMatch(username)) {
+      return 'Use lowercase letters, numbers, . and _';
+    }
+
+    return null;
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
 
   void _showToast(String text, IconData icon) {
     try {
@@ -42,6 +73,50 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       ).show(context);
     } catch (e) {
       print(e);
+    }
+  }
+
+  Future<void> _checkUsernameAvailability() async {
+    final username = _usernameController.text.trim().toLowerCase();
+
+    final validationError = _validateUsername(username);
+
+    if (validationError != null) {
+      _showToast(validationError, Icons.warning);
+      return;
+    }
+
+    await ref.read(checkUsernameAvailabilityProvider.notifier).check(username);
+
+    if (!mounted) return;
+
+    final state = ref.read(checkUsernameAvailabilityProvider);
+
+    if (state.hasError) {
+      _showToast(
+        state.error.toString(),
+        Icons.error,
+      );
+      return;
+    }
+
+    final available = state.value ?? false;
+
+    setState(() {
+      usernameChecked = true;
+      usernameAvailable = available;
+    });
+
+    if (available) {
+      _showToast(
+        'Username is available',
+        Icons.check,
+      );
+    } else {
+      _showToast(
+        'Username is already taken',
+        Icons.close,
+      );
     }
   }
 
@@ -168,6 +243,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   onSaved: (value) {
                     email = value;
                   }),
+              _buildUsernameField(),
               CustomFormfield(
                   hintText: "Password",
                   height: MediaQuery.sizeOf(context).height * 0.1,
@@ -179,6 +255,80 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               _registerButton(context)
             ],
           )),
+    );
+  }
+
+  Widget _buildUsernameField() {
+    final usernameState = ref.watch(checkUsernameAvailabilityProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _usernameController,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.none,
+                autocorrect: false,
+                onChanged: (_) {
+                  if (usernameChecked || usernameAvailable) {
+                    setState(() {
+                      usernameChecked = false;
+                      usernameAvailable = false;
+                    });
+
+                    ref
+                        .read(checkUsernameAvailabilityProvider.notifier)
+                        .reset();
+                  }
+                },
+                validator: _validateUsername,
+                decoration: const InputDecoration(
+                  hintText: 'Username',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 55,
+              child: OutlinedButton(
+                onPressed:
+                    usernameState.isLoading ? null : _checkUsernameAvailability,
+                child: usernameState.isLoading
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text('Check'),
+              ),
+            ),
+          ],
+        ),
+        if (usernameState.hasValue && usernameState.value != null)
+          Padding(
+            padding: const EdgeInsets.only(
+              left: 8,
+              top: 4,
+            ),
+            child: Text(
+              usernameState.value!
+                  ? 'Username is available'
+                  : 'Username is already taken',
+              style: TextStyle(
+                fontSize: 12,
+                color: usernameState.value! ? Colors.green : Colors.red,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -211,13 +361,40 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       width: MediaQuery.sizeOf(context).width,
       child: MaterialButton(
         onPressed: () async {
-          if ((_registerFormKey.currentState?.validate() ?? false) &&
-              (selectedImage != null)) {
-            _registerFormKey.currentState?.save();
-            ref.read(signupProvider.notifier).signup(email!, password!, name!);
-          } else if (selectedImage == null) {
-            _showToast('Please select a profile picture', Icons.warning);
+          // Validate all form fields first
+          if (!(_registerFormKey.currentState?.validate() ?? false)) {
+            return;
           }
+
+          // Profile picture is required
+          if (selectedImage == null) {
+            _showToast(
+              'Please select a profile picture',
+              Icons.warning,
+            );
+            return;
+          }
+
+          // Username must be checked before registration
+          if (!usernameChecked || !usernameAvailable) {
+            _showToast(
+              'Please check username availability',
+              Icons.warning,
+            );
+            return;
+          }
+
+          _registerFormKey.currentState?.save();
+
+          // Get the latest username from the controller
+          username = _usernameController.text.trim().toLowerCase();
+
+          await ref.read(signupProvider.notifier).signup(
+                email!,
+                username!,
+                password!,
+                name!,
+              );
         },
         color: Theme.of(context).colorScheme.primary,
         child: const Text(

@@ -18,6 +18,7 @@ class OtpVerificationPage extends ConsumerStatefulWidget {
     this.email,
     this.pendingImage,
     this.pendingName,
+    this.pendingUsername,
   });
 
   final String purpose;
@@ -28,6 +29,7 @@ class OtpVerificationPage extends ConsumerStatefulWidget {
   // profile can only be created once verifyOtp() returns a real uid.
   final File? pendingImage;
   final String? pendingName;
+  final String? pendingUsername;
 
   @override
   ConsumerState<OtpVerificationPage> createState() =>
@@ -80,6 +82,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
         final userProfile = UserProfileEntity(
           uid: uid,
           name: widget.pendingName ?? '',
+          username: widget.pendingUsername ?? '',
           pfpURL: url,
         );
         ref.read(createUserProfileProvider.notifier).createProfile(userProfile);

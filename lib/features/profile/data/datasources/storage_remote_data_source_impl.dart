@@ -27,8 +27,6 @@ class StorageRemoteDataSourceImpl implements StorageRemoteDataSource {
           contentType: 'image/${ext.replaceFirst('.', '')}',
         ),
       );
-      final viewUrl =
-          await _apiClient.dio.post('/storage/view-url', data: {'key': key});
       return key;
     } on DioException catch (e) {
       throw StorageException(

@@ -115,7 +115,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       items: [
                         SettingsTileData(
                           icon: Icons.person_outline,
-                          title: userProfile.name,
+                          title: userProfile.username.isNotEmpty
+                              ? userProfile.username
+                              : 'No username set',
                           //trailingText: userProfile.name,
                         ),
                       ],
@@ -200,6 +202,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final updatedProfile = UserProfileEntity(
         uid: currentUser.uid,
         name: oldProfile?.name ?? '',
+        username: oldProfile?.username ?? '',
         pfpURL: newUrl,
       );
       await ref

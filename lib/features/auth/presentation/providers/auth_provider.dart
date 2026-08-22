@@ -33,6 +33,12 @@ final signupUsecaseProvider = Provider<SignupUsecase>((ref) {
   return SignupUsecase(repository);
 });
 
+final checkUsernameAvailabilityUsecaseProvider =
+    Provider<CheckUsernameAvailabilityUsecase>((ref) {
+  final repository = ref.watch(authRepositoryProvider);
+  return CheckUsernameAvailabilityUsecase(repository);
+});
+
 final verifyOtpUsecaseProvider = Provider<VerifyOtpUsecase>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return VerifyOtpUsecase(repository);
@@ -88,11 +94,13 @@ final currentUserProvider = Provider<AuthUser?>((ref) {
 // Login State Notifier
 class LoginNotifier extends StateNotifier<AsyncValue<AuthUser?>> {
   LoginNotifier(this._loginUsecase) : super(const AsyncValue.data(null));
+
   final LoginUsecase _loginUsecase;
 
-  Future<void> login(String email, String password) async {
+  Future<void> login(String identifier, String password) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _loginUsecase(email, password));
+
+    state = await AsyncValue.guard(() => _loginUsecase(identifier, password));
   }
 
   void reset() {
@@ -111,9 +119,12 @@ class SignupNotifier extends StateNotifier<AsyncValue<AuthUser?>> {
   SignupNotifier(this._signupUsecase) : super(const AsyncValue.data(null));
   final SignupUsecase _signupUsecase;
 
-  Future<void> signup(String email, String password, String name) async {
+  Future<void> signup(
+      String email, String username, String password, String name) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _signupUsecase(email, password, name));
+    state = await AsyncValue.guard(
+      () => _signupUsecase(email, username, password, name),
+    );
   }
 }
 
@@ -121,6 +132,35 @@ final signupProvider =
     StateNotifierProvider<SignupNotifier, AsyncValue<AuthUser?>>((ref) {
   final usecase = ref.watch(signupUsecaseProvider);
   return SignupNotifier(usecase);
+});
+
+class CheckUsernameAvailabilityNotifier
+    extends StateNotifier<AsyncValue<bool?>> {
+  CheckUsernameAvailabilityNotifier(
+    this._usecase,
+  ) : super(const AsyncValue.data(null));
+
+  final CheckUsernameAvailabilityUsecase _usecase;
+
+  Future<void> check(String username) async {
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(
+      () => _usecase(username),
+    );
+  }
+
+  void reset() {
+    state = const AsyncValue.data(null);
+  }
+}
+
+final checkUsernameAvailabilityProvider =
+    StateNotifierProvider<CheckUsernameAvailabilityNotifier, AsyncValue<bool?>>(
+        (ref) {
+  final usecase = ref.watch(checkUsernameAvailabilityUsecaseProvider);
+
+  return CheckUsernameAvailabilityNotifier(usecase);
 });
 
 class VerifyOtpNotifier extends StateNotifier<AsyncValue<VerifyOtpResponse?>> {
